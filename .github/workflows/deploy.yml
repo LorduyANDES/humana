@@ -35,6 +35,10 @@ jobs:
           node-version: 20
           cache: npm
 
+      - name: Setup Pages
+        # Habilita GitHub Pages con "source: GitHub Actions" automáticamente
+        uses: actions/configure-pages@v5
+
       - name: Install dependencies
         run: npm ci
 
