@@ -1,0 +1,197 @@
+---
+// Galería de los 17 Objetivos de Desarrollo Sostenible: tarjetas con fotografía
+// real (Wikimedia Commons, licencia libre), badge con el color y número oficial,
+// nombre del objetivo y hover profesional (zoom + overlay + realce del nombre).
+const ods = [
+  { n: 1, color: '#E5243B', name: 'Fin de la pobreza', file: 'ods-01-fin-pobreza.jpg', alt: 'Comunidad trabajando en desarrollo social para reducir la pobreza' },
+  { n: 2, color: '#DDA63A', name: 'Hambre cero', file: 'ods-02-hambre-cero.jpg', alt: 'Agricultura sostenible y seguridad alimentaria' },
+  { n: 3, color: '#4C9F38', name: 'Salud y bienestar', file: 'ods-03-salud-bienestar.jpg', alt: 'Personas recibiendo atención en salud comunitaria' },
+  { n: 4, color: '#C5192D', name: 'Educación de calidad', file: 'ods-04-educacion-calidad.jpg', alt: 'Estudiantes aprendiendo en un aula' },
+  { n: 5, color: '#FF3A21', name: 'Igualdad de género', file: 'ods-05-igualdad-genero.jpg', alt: 'Mujeres liderando procesos de transformación' },
+  { n: 6, color: '#26BDE2', name: 'Agua limpia y saneamiento', file: 'ods-06-agua-saneamiento.jpg', alt: 'Acceso a agua limpia en una comunidad' },
+  { n: 7, color: '#FCC30B', name: 'Energía asequible y no contaminante', file: 'ods-07-energia-limpia.jpg', alt: 'Paneles solares como fuente de energía limpia' },
+  { n: 8, color: '#A21942', name: 'Trabajo decente y crecimiento económico', file: 'ods-08-trabajo-decente.jpg', alt: 'Equipo de trabajo colaborando en un proyecto' },
+  { n: 9, color: '#FD6925', name: 'Industria, innovación e infraestructura', file: 'ods-09-industria-innovacion.jpg', alt: 'Infraestructura tecnológica e innovación' },
+  { n: 10, color: '#DD1367', name: 'Reducción de las desigualdades', file: 'ods-10-reduccion-desigualdades.jpg', alt: 'Comunidad diversa e inclusiva' },
+  { n: 11, color: '#FD9D24', name: 'Ciudades y comunidades sostenibles', file: 'ods-11-ciudades-sostenibles.jpg', alt: 'Ciudad sostenible con espacios verdes' },
+  { n: 12, color: '#BF8B2E', name: 'Producción y consumo responsables', file: 'ods-12-consumo-responsable.jpg', alt: 'Reciclaje y economía circular' },
+  { n: 13, color: '#3F7E44', name: 'Acción por el clima', file: 'ods-13-accion-clima.jpg', alt: 'Energías renovables frente al cambio climático' },
+  { n: 14, color: '#0A97D9', name: 'Vida submarina', file: 'ods-14-vida-submarina.jpg', alt: 'Conservación del océano y vida marina' },
+  { n: 15, color: '#56C02B', name: 'Vida de ecosistemas terrestres', file: 'ods-15-ecosistemas-terrestres.jpg', alt: 'Bosque y biodiversidad terrestre' },
+  { n: 16, color: '#00689D', name: 'Paz, justicia e instituciones sólidas', file: 'ods-16-paz-justicia.jpg', alt: 'Instituciones sólidas para la paz y la justicia' },
+  { n: 17, color: '#19486A', name: 'Alianzas para lograr los objetivos', file: 'ods-17-alianzas.jpg', alt: 'Alianzas y colaboración para lograr objetivos comunes' },
+];
+const base = import.meta.env.BASE_URL.replace(/\/+$/, '') + '/';
+---
+
+<section class="odsgrid" id="objetivos-globales" aria-labelledby="odsgrid-title">
+  <div class="container">
+    <header class="odsgrid__head">
+      <span class="kicker kicker--center">LOS 17 OBJETIVOS GLOBALES</span>
+      <h2 id="odsgrid-title">Los Objetivos de Desarrollo Sostenible</h2>
+      <p class="odsgrid__lead">
+        Cada objetivo es un frente de acción. Estas son las metas que guían el
+        impacto de HUMANA hacia la Agenda 2030.
+      </p>
+    </header>
+
+    <div class="odsgrid__grid">
+      {
+        ods.map((o) => (
+          <article class="odscard" style={`--c:${o.color}`}>
+            <img
+              class="odscard__img"
+              src={`${base}images/ods/${o.file}`}
+              alt={o.alt}
+              loading="lazy"
+              decoding="async"
+            />
+            <span class="odscard__overlay" aria-hidden="true" />
+            <span class="odscard__badge" aria-hidden="true">{o.n}</span>
+            <span class="odscard__name">
+              <span class="odscard__name-eyebrow">ODS {o.n}</span>
+              {o.name}
+            </span>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .odsgrid {
+    background: var(--blanco);
+    padding: clamp(56px, 9vw, 104px) 0;
+  }
+  .odsgrid__head {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 44px;
+  }
+  .odsgrid__head h2 {
+    font-weight: 800;
+    font-size: clamp(28px, 3.2vw, 46px);
+    max-width: 20ch;
+    text-wrap: balance;
+  }
+  .odsgrid__lead {
+    color: var(--gris-2);
+    max-width: 52ch;
+  }
+
+  .odsgrid__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 18px;
+  }
+
+  /* ---------- Tarjeta ---------- */
+  .odscard {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    background: var(--marino);
+    transition:
+      transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 0.35s ease;
+  }
+  .odscard:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+  }
+  .odscard__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .odscard:hover .odscard__img {
+    transform: scale(1.08);
+  }
+  /* Overlay oscuro suave para legibilidad + énfasis en hover */
+  .odscard__overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      rgba(8, 18, 33, 0.82) 0%,
+      rgba(8, 18, 33, 0.28) 42%,
+      rgba(8, 18, 33, 0) 70%
+    );
+    transition: background 0.35s ease;
+  }
+  .odscard:hover .odscard__overlay {
+    background: linear-gradient(
+      to top,
+      rgba(8, 18, 33, 0.9) 0%,
+      rgba(8, 18, 33, 0.45) 55%,
+      rgba(8, 18, 33, 0.12) 100%
+    );
+  }
+  /* Badge con color y número oficial del ODS */
+  .odscard__badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: var(--c);
+    color: #fff;
+    font-family: var(--font-titulo);
+    font-weight: 800;
+    font-size: 1rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  }
+  .odscard__name {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 12px;
+    color: #fff;
+    font-family: var(--font-titulo);
+    font-weight: 800;
+    font-size: 0.92rem;
+    line-height: 1.18;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+    transform: translateY(4px);
+    transition: transform 0.35s ease;
+  }
+  .odscard:hover .odscard__name {
+    transform: translateY(0);
+  }
+  .odscard__name-eyebrow {
+    display: block;
+    font-family: var(--font-texto);
+    font-weight: 700;
+    font-size: 0.66rem;
+    letter-spacing: 0.14em;
+    color: var(--lima);
+    margin-bottom: 3px;
+  }
+
+  @media (max-width: 560px) {
+    .odsgrid__grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .odscard__name {
+      font-size: 0.82rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .odscard:hover .odscard__img {
+      transform: none;
+    }
+  }
+</style>

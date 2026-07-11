@@ -1,0 +1,274 @@
+---
+// Sección interactiva "Nuestros pilares": 4 botones (pestañas) que revelan,
+// con una transición suave, el enfoque de HUMANA en cada concepto.
+const pilares = [
+  {
+    key: 'sostenibilidad',
+    icon: '🌱',
+    label: 'Sostenibilidad',
+    text: 'Impulsamos acciones que conectan el desarrollo humano con el cuidado del entorno, promoviendo decisiones responsables que generen valor social, ambiental y económico a largo plazo.',
+  },
+  {
+    key: 'innovacion',
+    icon: '💡',
+    label: 'Innovación',
+    text: 'Transformamos conocimiento en soluciones prácticas, creativas y medibles para responder a los desafíos actuales de las personas, las instituciones y las comunidades.',
+  },
+  {
+    key: 'impacto',
+    icon: '✨',
+    label: 'Impacto',
+    text: 'Diseñamos iniciativas orientadas a resultados reales, capaces de generar cambios positivos, sostenibles y verificables en la vida de las personas y en su entorno.',
+  },
+  {
+    key: 'educacion',
+    icon: '📚',
+    label: 'Educación',
+    text: 'Creemos en la educación como motor de transformación. Desarrollamos capacidades, pensamiento crítico y herramientas para que las personas participen activamente en la construcción de un futuro mejor.',
+  },
+];
+const data = JSON.stringify(pilares);
+---
+
+<section class="pilares" id="pilares" aria-labelledby="pilares-title">
+  <div class="container">
+    <header class="pilares__head">
+      <span class="kicker kicker--center">NUESTROS PILARES</span>
+      <h2 id="pilares-title">Cómo despertamos el potencial humano</h2>
+      <p class="pilares__lead">
+        Cuatro pilares guían cada iniciativa de HUMANA. Elige uno para conocer
+        nuestro enfoque.
+      </p>
+    </header>
+
+    <div class="pilares__tabs" role="tablist" aria-label="Pilares de HUMANA">
+      {
+        pilares.map((p, i) => (
+          <button
+            class:list={['pilar-tab', { 'is-active': i === 0 }]}
+            role="tab"
+            id={`tab-${p.key}`}
+            aria-controls="pilar-panel"
+            aria-selected={i === 0 ? 'true' : 'false'}
+            data-pilar={i}
+          >
+            <span class="pilar-tab__icon" aria-hidden="true">{p.icon}</span>
+            <span>{p.label}</span>
+          </button>
+        ))
+      }
+    </div>
+
+    <div
+      class="pilares__panel is-in"
+      id="pilar-panel"
+      role="tabpanel"
+      tabindex="0"
+      aria-labelledby="tab-sostenibilidad"
+      data-panel
+    >
+      <span class="pilares__panel-icon" data-panel-icon aria-hidden="true">{pilares[0].icon}</span>
+      <div class="pilares__panel-body">
+        <h3 class="pilares__panel-title" data-panel-title>{pilares[0].label}</h3>
+        <p class="pilares__panel-text" data-panel-text>{pilares[0].text}</p>
+      </div>
+    </div>
+  </div>
+
+  <script is:inline type="application/json" data-pilares set:html={data}></script>
+</section>
+
+<style>
+  .pilares {
+    background: var(--suave-1);
+    padding: clamp(56px, 9vw, 104px) 0;
+  }
+  .pilares__head {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 40px;
+  }
+  .pilares__head h2 {
+    font-weight: 800;
+    font-size: clamp(28px, 3.2vw, 46px);
+    max-width: 18ch;
+    text-wrap: balance;
+  }
+  .pilares__lead {
+    color: var(--gris-2);
+    max-width: 48ch;
+  }
+
+  /* ---------- Pestañas ---------- */
+  .pilares__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .pilar-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 48px;
+    padding: 12px 22px;
+    border: 1px solid rgba(15, 39, 71, 0.14);
+    border-radius: 999px;
+    background: var(--blanco);
+    color: var(--gris-1);
+    font-family: var(--font-texto);
+    font-weight: 700;
+    font-size: 0.98rem;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition:
+      transform 0.25s ease,
+      background 0.25s ease,
+      color 0.25s ease,
+      box-shadow 0.25s ease,
+      border-color 0.25s ease;
+  }
+  .pilar-tab__icon {
+    font-size: 1.15rem;
+    line-height: 1;
+  }
+  .pilar-tab:hover {
+    transform: translateY(-2px);
+    border-color: rgba(15, 39, 71, 0.26);
+    box-shadow: var(--shadow-md);
+  }
+  .pilar-tab.is-active {
+    background: var(--marino);
+    color: var(--blanco);
+    border-color: var(--marino);
+    box-shadow: 0 12px 26px rgba(15, 39, 71, 0.22);
+  }
+  .pilar-tab:focus-visible {
+    outline: 3px solid rgba(142, 198, 65, 0.5);
+    outline-offset: 2px;
+  }
+
+  /* ---------- Panel ---------- */
+  .pilares__panel {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+    max-width: 820px;
+    margin: 0 auto;
+    background: var(--blanco);
+    border-radius: var(--radius-lg);
+    border-left: 5px solid var(--lima);
+    box-shadow: var(--shadow-md);
+    padding: clamp(26px, 3.5vw, 40px);
+  }
+  .pilares__panel-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    background: var(--suave-1);
+    font-size: 2rem;
+    line-height: 1;
+  }
+  .pilares__panel-title {
+    font-weight: 800;
+    font-size: clamp(1.3rem, 2.2vw, 1.7rem);
+    color: var(--marino);
+    margin-bottom: 10px;
+  }
+  .pilares__panel-text {
+    color: var(--gris-2);
+    font-size: clamp(1rem, 1.2vw, 1.1rem);
+    line-height: 1.65;
+  }
+  /* Transición al cambiar de pilar */
+  .pilares__panel.is-in {
+    animation: pilar-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @keyframes pilar-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .pilar-tab {
+      padding: 11px 16px;
+      font-size: 0.92rem;
+    }
+    .pilares__panel {
+      flex-direction: column;
+      gap: 16px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pilares__panel.is-in {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  type Pilar = { key: string; icon: string; label: string; text: string };
+
+  const section = document.querySelector<HTMLElement>('.pilares');
+  if (section) {
+    const dataEl = section.querySelector<HTMLElement>('[data-pilares]');
+    const tabs = Array.from(section.querySelectorAll<HTMLElement>('[data-pilar]'));
+    const panel = section.querySelector<HTMLElement>('[data-panel]');
+    const iconEl = section.querySelector<HTMLElement>('[data-panel-icon]');
+    const titleEl = section.querySelector<HTMLElement>('[data-panel-title]');
+    const textEl = section.querySelector<HTMLElement>('[data-panel-text]');
+
+    if (dataEl && panel && iconEl && titleEl && textEl && tabs.length) {
+      const data: Pilar[] = JSON.parse(dataEl.textContent || '[]');
+
+      const show = (i: number) => {
+        const p = data[i];
+        if (!p) return;
+        tabs.forEach((t, n) => {
+          const on = n === i;
+          t.classList.toggle('is-active', on);
+          t.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        iconEl.textContent = p.icon;
+        titleEl.textContent = p.label;
+        textEl.textContent = p.text;
+        panel.setAttribute('aria-labelledby', `tab-${p.key}`);
+        // Re-dispara la animación de entrada
+        panel.classList.remove('is-in');
+        void panel.offsetWidth;
+        panel.classList.add('is-in');
+      };
+
+      tabs.forEach((t, i) => {
+        t.addEventListener('click', () => show(i));
+      });
+
+      // Navegación con teclado entre pestañas (flechas)
+      section.querySelector('[role="tablist"]')?.addEventListener('keydown', (e) => {
+        const ev = e as KeyboardEvent;
+        const current = tabs.findIndex((t) => t.classList.contains('is-active'));
+        if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
+          ev.preventDefault();
+          const dir = ev.key === 'ArrowRight' ? 1 : -1;
+          const next = (current + dir + tabs.length) % tabs.length;
+          show(next);
+          tabs[next].focus();
+        }
+      });
+    }
+  }
+</script>

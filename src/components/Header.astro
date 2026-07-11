@@ -1,0 +1,347 @@
+---
+// Barra superior sticky + navegación funcional (desktop y móvil).
+interface Props {
+  active?: 'inicio' | 'lo-que-hacemos';
+}
+const { active = 'inicio' } = Astro.props;
+
+// Base normalizada (siempre termina en "/") → enlaces absolutos correctos en GitHub Pages.
+const base = import.meta.env.BASE_URL.replace(/\/+$/, '') + '/';
+
+// Definición de los enlaces de navegación.
+//  - href: ruta completa (con BASE_URL) o ancla de sección.
+//  - match: clave de página activa (si aplica).
+const links = [
+  { label: 'Inicio', href: `${base}`, match: 'inicio' },
+  { label: 'Lo que hacemos', href: `${base}lo-que-hacemos`, match: 'lo-que-hacemos' },
+  // "Esferas" vive en la página "Lo que hacemos" (#esferas)
+  { label: 'Esferas', href: `${base}lo-que-hacemos#esferas` },
+  // "Agenda 2030" vive en la página de inicio (#agenda-2030)
+  { label: 'Agenda 2030', href: `${base}#agenda-2030` },
+  // "Contacto" apunta al pie de página (presente en todas las páginas)
+  { label: 'Contacto', href: '#contacto' },
+];
+---
+
+<header class="site-header" data-header>
+  <div class="bar">
+    <!-- Logo -->
+    <a class="logo" href={base} aria-label="HUMANA — inicio">
+      <span class="logo__text">HUMANA</span>
+      <span class="logo__dot" aria-hidden="true"></span>
+    </a>
+
+    <!-- Navegación desktop -->
+    <nav class="nav-desktop" aria-label="Navegación principal">
+      {
+        links.map((l) => (
+          <a
+            href={l.href}
+            class:list={['nav-link', { 'is-active': l.match && l.match === active }]}
+            aria-current={l.match && l.match === active ? 'page' : undefined}
+          >
+            {l.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <!-- Botón hamburguesa (solo móvil) -->
+    <button
+      class="hamburger"
+      id="hamburger"
+      aria-label="Abrir menú"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+
+  <!-- Menú móvil (drawer marino a pantalla completa) -->
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <nav class="mobile-menu__nav" aria-label="Navegación móvil">
+      {
+        links.map((l) => (
+          <a
+            href={l.href}
+            class:list={['mobile-link', { 'is-active': l.match && l.match === active }]}
+            aria-current={l.match && l.match === active ? 'page' : undefined}
+          >
+            {l.label}
+          </a>
+        ))
+      }
+      {
+        active === 'lo-que-hacemos' && (
+          <a href={base} class="mobile-link mobile-link--back">
+            ← Volver al inicio
+          </a>
+        )
+      }
+    </nav>
+  </div>
+
+  <!-- En "Lo que hacemos": enlace de retorno también visible en desktop -->
+  {
+    active === 'lo-que-hacemos' && (
+      <a href={base} class="back-desktop">
+        ← Volver al inicio
+      </a>
+    )
+  }
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: var(--blanco);
+    box-shadow: var(--shadow-sm);
+    transition:
+      box-shadow 0.35s ease,
+      background 0.35s ease;
+  }
+  /* Al hacer scroll, el navbar gana profundidad y un leve desenfoque */
+  .site-header.scrolled {
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 8px 28px rgba(15, 39, 71, 0.13);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 20px 48px;
+    max-width: 1440px;
+    margin-inline: auto;
+  }
+
+  /* ---------- Logo ---------- */
+  .logo {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .logo__text {
+    font-family: var(--font-titulo);
+    font-weight: 800;
+    font-size: 1.4rem;
+    letter-spacing: 0.14em;
+    color: var(--marino);
+  }
+  .logo__dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--lima);
+    /* Pulso suave tipo "señal" en el acento de marca */
+    animation: logo-dot 2.8s ease-in-out infinite;
+  }
+  @keyframes logo-dot {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 rgba(142, 198, 65, 0.5);
+    }
+    70% {
+      box-shadow: 0 0 0 7px rgba(142, 198, 65, 0);
+    }
+  }
+
+  /* ---------- Nav desktop ---------- */
+  .nav-desktop {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+  }
+  .nav-link {
+    font-weight: 600;
+    font-size: 0.98rem;
+    color: var(--gris-2);
+    padding: 6px 2px;
+    transition: color 0.2s ease;
+  }
+  .nav-link:hover {
+    color: var(--marino);
+  }
+  .nav-link.is-active {
+    color: var(--lima);
+    font-weight: 700;
+  }
+
+  .back-desktop {
+    display: none;
+  }
+
+  /* ---------- Hamburguesa ---------- */
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 44px;
+    height: 44px;
+    padding: 9px;
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+  .hamburger span {
+    display: block;
+    width: 100%;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--marino);
+    transition:
+      transform 0.3s ease,
+      opacity 0.2s ease;
+  }
+  /* Animación a "X" cuando el menú está abierto */
+  .hamburger.open span:nth-child(1) {
+    transform: translateY(8px) rotate(45deg);
+  }
+  .hamburger.open span:nth-child(2) {
+    opacity: 0;
+  }
+  .hamburger.open span:nth-child(3) {
+    transform: translateY(-8px) rotate(-45deg);
+  }
+
+  /* ---------- Menú móvil ---------- */
+  .mobile-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    background: var(--marino);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .mobile-menu.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .mobile-menu__nav {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 26px;
+    padding: 32px;
+  }
+  .mobile-link {
+    font-family: var(--font-titulo);
+    font-weight: 700;
+    font-size: clamp(1.6rem, 7vw, 2.4rem);
+    color: var(--blanco);
+    transition: color 0.2s ease;
+  }
+  .mobile-link:hover,
+  .mobile-link.is-active {
+    color: var(--lima);
+  }
+  .mobile-link--back {
+    margin-top: 8px;
+    font-family: var(--font-texto);
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: var(--lima);
+  }
+
+  /* ---------- Breakpoint ---------- */
+  @media (max-width: 899px) {
+    .bar {
+      padding: 16px 22px;
+    }
+    .nav-desktop {
+      display: none;
+    }
+    .hamburger {
+      display: flex;
+    }
+  }
+
+  /* En desktop, dentro de "Lo que hacemos", mostramos el enlace de retorno */
+  @media (min-width: 900px) {
+    .back-desktop {
+      display: block;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 48px 12px;
+      font-weight: 600;
+      color: var(--lima);
+    }
+    .back-desktop:hover {
+      text-decoration: underline;
+    }
+  }
+</style>
+
+<script>
+  // Transición suave del navbar: añade .scrolled al desplazarse.
+  const header = document.querySelector('[data-header]');
+  if (header) {
+    const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+
+  // Menú móvil funcional: abrir/cerrar, animar hamburguesa, bloquear scroll,
+  // cerrar con Escape, al pulsar un enlace o al hacer clic fuera del contenido.
+  const hamburger = document.getElementById('hamburger');
+  const menu = document.getElementById('mobile-menu');
+
+  if (hamburger && menu) {
+    const open = () => {
+      menu.hidden = false;
+      // Forzamos reflow para que la transición de opacidad se aplique
+      requestAnimationFrame(() => {
+        menu.classList.add('open');
+        hamburger.classList.add('open');
+        hamburger.setAttribute('aria-expanded', 'true');
+        hamburger.setAttribute('aria-label', 'Cerrar menú');
+        document.body.style.overflow = 'hidden';
+      });
+    };
+
+    const close = () => {
+      menu.classList.remove('open');
+      hamburger.classList.remove('open');
+      hamburger.setAttribute('aria-expanded', 'false');
+      hamburger.setAttribute('aria-label', 'Abrir menú');
+      document.body.style.overflow = '';
+      // Esperamos a que termine la transición para ocultarlo del todo
+      setTimeout(() => {
+        if (!menu.classList.contains('open')) menu.hidden = true;
+      }, 300);
+    };
+
+    const toggle = () =>
+      hamburger.getAttribute('aria-expanded') === 'true' ? close() : open();
+
+    hamburger.addEventListener('click', toggle);
+
+    // Cerrar al pulsar cualquier enlace del menú
+    menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
+
+    // Cerrar al hacer clic en el fondo (fuera de los enlaces)
+    menu.addEventListener('click', (e) => {
+      if (e.target === menu) close();
+    });
+
+    // Cerrar con la tecla Escape
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && hamburger.getAttribute('aria-expanded') === 'true') {
+        close();
+      }
+    });
+  }
+</script>

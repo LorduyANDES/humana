@@ -1,0 +1,302 @@
+---
+// Sección "Esferas": diagrama radial (hub + 4 satélites) y grid 2×2 de tarjetas.
+const esferas = [
+  {
+    n: '01',
+    color: 'oklch(0.55 0.16 252)', // azul ~252°
+    pos: 'top',
+    short: 'Investigación & tecnología',
+    title: 'Investigación, innovación y tecnología',
+    desc: 'Desarrollar soluciones que amplían la capacidad humana de construir el futuro.',
+  },
+  {
+    n: '02',
+    color: 'oklch(0.72 0.14 58)', // ámbar ~58°
+    pos: 'right',
+    short: 'Bienestar & liderazgo',
+    title: 'Socioemocional, liderazgo, emprendimiento y bienestar',
+    desc: 'Propiciar seres humanos plenos, felices y exitosos.',
+  },
+  {
+    n: '03',
+    color: 'oklch(0.62 0.15 150)', // verde ~150°
+    pos: 'bottom',
+    short: 'Sostenibilidad & comunidad',
+    title: 'Sostenibilidad, colaboración, comunidad y cultura',
+    desc: 'Permitir que las sociedades humanas perduren.',
+  },
+  {
+    n: '04',
+    color: 'oklch(0.55 0.16 300)', // magenta ~300°
+    pos: 'left',
+    short: 'Inclusión & multilingüismo',
+    title: 'Multilingüismo, interculturalidad y acceso',
+    desc: 'Asegurar la inclusión y participación de todos en la construcción del mundo que habitamos.',
+  },
+];
+---
+
+<section class="esferas" id="esferas" aria-labelledby="esferas-title">
+  <div class="container">
+    <header class="esferas__head">
+      <span class="kicker kicker--center">NUESTRAS CUATRO ESFERAS</span>
+      <h2 id="esferas-title">Las cuatro esferas en las que nos movemos</h2>
+    </header>
+
+    <!-- Diagrama radial -->
+    <div class="diagram" role="img" aria-label="Diagrama radial: cuatro esferas conectadas a un centro común">
+      <!-- Cruz de líneas verde claro (detrás de todo) -->
+      <span class="diagram__line diagram__line--h" aria-hidden="true"></span>
+      <span class="diagram__line diagram__line--v" aria-hidden="true"></span>
+
+      <!-- Hub central -->
+      <div class="hub">
+        <span class="hub__kicker">LO QUE LAS UNE</span>
+        <p class="hub__text">Diseño, implementación, evaluación e impacto de soluciones</p>
+      </div>
+
+      <!-- Satélites -->
+      {
+        esferas.map((e) => (
+          <div class:list={['sat', `sat--${e.pos}`]} style={`--c:${e.color}`}>
+            <span class="sat__num">{e.n}</span>
+            <span class="sat__title">{e.short}</span>
+          </div>
+        ))
+      }
+    </div>
+
+    <!-- Grid 2×2 de tarjetas -->
+    <div class="cards">
+      {
+        esferas.map((e, i) => (
+          <article
+            class="card reveal"
+            data-reveal
+            style={`--c:${e.color}; transition-delay:${i * 0.12}s`}
+          >
+            <span class="card__num">{e.n}</span>
+            <span class="card__eyebrow">ESFERA {e.n}</span>
+            <h3 class="card__title">{e.title}</h3>
+            <p class="card__desc">{e.desc}</p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .esferas {
+    background: var(--suave-2);
+    padding: clamp(56px, 9vw, 110px) 0;
+  }
+  .esferas__head {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 56px;
+  }
+  .esferas__head h2 {
+    font-weight: 800;
+    font-size: clamp(30px, 3.2vw, 48px);
+    max-width: 18ch;
+    text-wrap: balance;
+  }
+
+  /* ---------- Diagrama radial ---------- */
+  .diagram {
+    position: relative;
+    width: min(520px, 88vw);
+    aspect-ratio: 1;
+    margin: 0 auto 72px;
+  }
+  .diagram__line {
+    position: absolute;
+    background: rgba(142, 198, 65, 0.45);
+    z-index: 1;
+  }
+  .diagram__line--h {
+    top: 50%;
+    left: 14%;
+    width: 72%;
+    height: 3px;
+    transform: translateY(-50%);
+  }
+  .diagram__line--v {
+    left: 50%;
+    top: 14%;
+    height: 72%;
+    width: 3px;
+    transform: translateX(-50%);
+  }
+
+  .hub {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 3;
+    width: 41%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--marino);
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 6%;
+  }
+  .hub__kicker {
+    font-weight: 700;
+    font-size: clamp(0.6rem, 1.5vw, 0.72rem);
+    letter-spacing: 0.18em;
+    color: var(--lima);
+    margin-bottom: 8px;
+  }
+  .hub__text {
+    color: var(--blanco);
+    font-weight: 600;
+    font-size: clamp(0.72rem, 1.7vw, 0.95rem);
+    line-height: 1.32;
+  }
+
+  .sat {
+    position: absolute;
+    z-index: 2;
+    width: 29%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--c);
+    color: var(--blanco);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 6%;
+    box-shadow: var(--shadow-md);
+  }
+  .sat__num {
+    width: clamp(22px, 6%, 30px);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.25);
+    font-family: var(--font-titulo);
+    font-weight: 800;
+    font-size: clamp(0.7rem, 1.6vw, 0.9rem);
+    margin-bottom: 6px;
+  }
+  .sat__title {
+    font-weight: 700;
+    font-size: clamp(0.62rem, 1.5vw, 0.84rem);
+    line-height: 1.2;
+  }
+  .sat--top {
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .sat--right {
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .sat--bottom {
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .sat--left {
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  /* ---------- Tarjetas 2×2 ---------- */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+    max-width: 980px;
+    margin: 0 auto;
+  }
+  .card {
+    background: var(--blanco);
+    border-radius: var(--radius-lg);
+    border-top: 4px solid var(--c);
+    box-shadow: var(--shadow-sm);
+    padding: 30px 30px 32px;
+  }
+  .card__num {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--c);
+    color: var(--blanco);
+    font-family: var(--font-titulo);
+    font-weight: 800;
+    font-size: 1.1rem;
+    margin-bottom: 18px;
+  }
+  .card__eyebrow {
+    display: block;
+    font-weight: 700;
+    font-size: 0.74rem;
+    letter-spacing: 0.16em;
+    color: var(--gris-3);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .card__title {
+    font-weight: 800;
+    font-size: 1.18rem;
+    color: var(--marino);
+    margin-bottom: 12px;
+    line-height: 1.25;
+  }
+  .card__desc {
+    color: var(--gris-2);
+    font-size: 1rem;
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 680px) {
+    .cards {
+      grid-template-columns: 1fr;
+    }
+    .sat__title {
+      font-size: 0.6rem;
+    }
+    .diagram {
+      margin-bottom: 56px;
+    }
+  }
+</style>
+
+<script>
+  // Reveal escalonado de las tarjetas al entrar en viewport.
+  const items = document.querySelectorAll('.esferas [data-reveal]');
+  if (items.length) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add('is-visible');
+            io.unobserve(e.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    items.forEach((el) => io.observe(el));
+  }
+</script>

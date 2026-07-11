@@ -1,0 +1,102 @@
+---
+// Página "Lo que hacemos": intro + sección de Esferas.
+import Base from '../layouts/Base.astro';
+import Esferas from '../components/Esferas.astro';
+---
+
+<Base
+  title="Lo que hacemos · HUMANA"
+  description="Impulsamos el desarrollo humano y la transformación educativa a gran escala, trabajando con gobiernos, empresas y organismos multilaterales."
+  active="lo-que-hacemos"
+>
+  <!-- INTRO -->
+  <section class="intro">
+    <div class="container">
+      <span class="kicker">LO QUE HACEMOS</span>
+
+      <div class="intro__grid">
+        <h1 class="intro__title">
+          Impulsamos el desarrollo humano y la transformación educativa a gran
+          escala
+        </h1>
+
+        <div class="intro__side">
+          <div class="badge">
+            <span class="badge__num">+40</span>
+            <span class="badge__label">años de experiencia</span>
+          </div>
+          <p class="intro__text">
+            Somos una organización que diseña, implementa y evalúa soluciones con
+            impacto real, trabajando de la mano con gobiernos, empresas y
+            organismos multilaterales. Articulamos capacidades diversas e
+            integramos consorcios especializados para convertir el conocimiento
+            en acción y generar cambios sostenibles en las personas, las
+            instituciones y las sociedades.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ESFERAS -->
+  <Esferas />
+</Base>
+
+<style>
+  .intro {
+    background: var(--blanco);
+    padding: clamp(48px, 8vw, 96px) 0 clamp(40px, 6vw, 72px);
+  }
+  .intro__grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: clamp(32px, 5vw, 72px);
+    align-items: start;
+    margin-top: 22px;
+  }
+  .intro__title {
+    font-weight: 800;
+    font-size: clamp(34px, 3.6vw, 54px);
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  .intro__side {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .badge {
+    align-self: flex-start;
+    display: flex;
+    flex-direction: column;
+    background: var(--marino);
+    border-radius: var(--radius-lg);
+    padding: 24px 32px;
+    box-shadow: var(--shadow-md);
+  }
+  .badge__num {
+    font-family: var(--font-titulo);
+    font-weight: 800;
+    font-size: 48px;
+    line-height: 1;
+    color: var(--lima);
+  }
+  .badge__label {
+    margin-top: 4px;
+    color: var(--blanco);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .intro__text {
+    color: var(--gris-2);
+    font-size: 1.06rem;
+    line-height: 1.75;
+  }
+
+  @media (max-width: 820px) {
+    .intro__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

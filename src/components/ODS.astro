@@ -1,0 +1,416 @@
+---
+// Rueda (gráfica de torta) INTERACTIVA de los 17 Objetivos de Desarrollo Sostenible.
+//  · Hover sobre un segmento → se despliega su significado en el centro de la dona.
+//  · Clic sobre un segmento  → la ficha del ODS se proyecta en 3D hacia la pantalla.
+// Nombres y colores oficiales de la ONU; descripciones según los enunciados oficiales.
+const base = import.meta.env.BASE_URL.replace(/\/+$/, '') + '/';
+const p = (f: string) => `${base}images/ods/${f}`;
+const ods = [
+  { n: 1, color: '#E5243B', icon: '🤲', name: 'Fin de la pobreza', img: p('ods-01-fin-pobreza.jpg'), desc: 'Poner fin a la pobreza en todas sus formas y en todo el mundo.' },
+  { n: 2, color: '#DDA63A', icon: '🍲', name: 'Hambre cero', img: p('ods-02-hambre-cero.jpg'), desc: 'Poner fin al hambre, lograr la seguridad alimentaria, mejorar la nutrición y promover la agricultura sostenible.' },
+  { n: 3, color: '#4C9F38', icon: '🩺', name: 'Salud y bienestar', img: p('ods-03-salud-bienestar.jpg'), desc: 'Garantizar una vida sana y promover el bienestar de todos a todas las edades.' },
+  { n: 4, color: '#C5192D', icon: '📚', name: 'Educación de calidad', img: p('ods-04-educacion-calidad.jpg'), desc: 'Garantizar una educación inclusiva, equitativa y de calidad, y promover el aprendizaje durante toda la vida.' },
+  { n: 5, color: '#FF3A21', icon: '⚥', name: 'Igualdad de género', img: p('ods-05-igualdad-genero.jpg'), desc: 'Lograr la igualdad de género y empoderar a todas las mujeres y las niñas.' },
+  { n: 6, color: '#26BDE2', icon: '💧', name: 'Agua limpia y saneamiento', img: p('ods-06-agua-saneamiento.jpg'), desc: 'Garantizar la disponibilidad y la gestión sostenible del agua y el saneamiento para todos.' },
+  { n: 7, color: '#FCC30B', icon: '⚡', name: 'Energía asequible y no contaminante', img: p('ods-07-energia-limpia.jpg'), desc: 'Garantizar el acceso a una energía asequible, segura, sostenible y moderna para todos.' },
+  { n: 8, color: '#A21942', icon: '📈', name: 'Trabajo decente y crecimiento económico', img: p('ods-08-trabajo-decente.jpg'), desc: 'Promover el crecimiento económico sostenido, inclusivo y sostenible, el empleo pleno y el trabajo decente para todos.' },
+  { n: 9, color: '#FD6925', icon: '🏗️', name: 'Industria, innovación e infraestructura', img: p('ods-09-industria-innovacion.jpg'), desc: 'Construir infraestructuras resilientes, promover la industrialización inclusiva y sostenible, y fomentar la innovación.' },
+  { n: 10, color: '#DD1367', icon: '⚖️', name: 'Reducción de las desigualdades', img: p('ods-10-reduccion-desigualdades.jpg'), desc: 'Reducir la desigualdad en los países y entre ellos.' },
+  { n: 11, color: '#FD9D24', icon: '🏙️', name: 'Ciudades y comunidades sostenibles', img: p('ods-11-ciudades-sostenibles.jpg'), desc: 'Lograr que las ciudades y los asentamientos humanos sean inclusivos, seguros, resilientes y sostenibles.' },
+  { n: 12, color: '#BF8B2E', icon: '♻️', name: 'Producción y consumo responsables', img: p('ods-12-consumo-responsable.jpg'), desc: 'Garantizar modalidades de consumo y producción sostenibles.' },
+  { n: 13, color: '#3F7E44', icon: '🌍', name: 'Acción por el clima', img: p('ods-13-accion-clima.jpg'), desc: 'Adoptar medidas urgentes para combatir el cambio climático y sus efectos.' },
+  { n: 14, color: '#0A97D9', icon: '🐟', name: 'Vida submarina', img: p('ods-14-vida-submarina.jpg'), desc: 'Conservar y utilizar de forma sostenible los océanos, los mares y los recursos marinos.' },
+  { n: 15, color: '#56C02B', icon: '🌳', name: 'Vida de ecosistemas terrestres', img: p('ods-15-ecosistemas-terrestres.jpg'), desc: 'Proteger, restablecer y promover el uso sostenible de los ecosistemas terrestres, gestionar los bosques y frenar la pérdida de biodiversidad.' },
+  { n: 16, color: '#00689D', icon: '🕊️', name: 'Paz, justicia e instituciones sólidas', img: p('ods-16-paz-justicia.jpg'), desc: 'Promover sociedades pacíficas e inclusivas, facilitar el acceso a la justicia y crear instituciones eficaces y responsables.' },
+  { n: 17, color: '#19486A', icon: '🤝', name: 'Alianzas para lograr los objetivos', img: p('ods-17-alianzas.jpg'), desc: 'Revitalizar la alianza mundial para el desarrollo sostenible y fortalecer los medios de implementación.' },
+];
+
+// --- Geometría del donut (en unidades de viewBox 0..100) ---
+const cx = 50;
+const cy = 50;
+const R = 48; // radio exterior
+const r = 29; // radio interior (hueco)
+const N = ods.length;
+const seg = 360 / N;
+const gap = 1.4; // separación entre segmentos (grados)
+
+// Coordenada polar; ángulo 0 = arriba, sentido horario.
+const polar = (radius: number, angleDeg: number): [number, number] => {
+  const a = ((angleDeg - 90) * Math.PI) / 180;
+  return [cx + radius * Math.cos(a), cy + radius * Math.sin(a)];
+};
+const f = (n: number) => n.toFixed(3);
+
+const segments = ods.map((o, i) => {
+  const a0 = i * seg + gap / 2;
+  const a1 = (i + 1) * seg - gap / 2;
+  const [x0o, y0o] = polar(R, a0);
+  const [x1o, y1o] = polar(R, a1);
+  const [x1i, y1i] = polar(r, a1);
+  const [x0i, y0i] = polar(r, a0);
+  const d = `M ${f(x0o)} ${f(y0o)} A ${R} ${R} 0 0 1 ${f(x1o)} ${f(y1o)} L ${f(x1i)} ${f(y1i)} A ${r} ${r} 0 0 0 ${f(x0i)} ${f(y0i)} Z`;
+  // Etiqueta del número, a media altura del anillo.
+  const [lx, ly] = polar((R + r) / 2, (a0 + a1) / 2);
+  // Vector radial (bisectriz) para "explotar" el segmento al pasar el cursor.
+  const mid = (a0 + a1) / 2;
+  const mx = Math.cos(((mid - 90) * Math.PI) / 180) * 2.4;
+  const my = Math.sin(((mid - 90) * Math.PI) / 180) * 2.4;
+  return { ...o, d, lx, ly, mx, my };
+});
+
+const odsJson = JSON.stringify(ods);
+---
+
+<div class="odsw" data-odsw>
+  <div class="odsw__chart" data-chart>
+    <svg class="odsw__svg" viewBox="0 0 100 100" role="group" aria-label="Rueda interactiva de los 17 Objetivos de Desarrollo Sostenible">
+      {
+        segments.map((s, i) => (
+          <g
+            class="odsw__seg"
+            data-index={i}
+            role="button"
+            tabindex="0"
+            aria-label={`ODS ${s.n}: ${s.name}. ${s.desc}`}
+            style={`--mx:${f(s.mx)}; --my:${f(s.my)}`}
+          >
+            <path d={s.d} fill={s.color} />
+            <text class="odsw__seg-num" x={f(s.lx)} y={f(s.ly)} fill="#fff">
+              {s.n}
+            </text>
+          </g>
+        ))
+      }
+    </svg>
+
+    <!-- Centro de la dona: muestra el significado al pasar el cursor -->
+    <div class="odsw__center" data-center>
+      <div class="odsw__center-default" data-default>
+        <span class="odsw__center-big">17</span>
+        <span class="odsw__center-hint">Objetivos Globales</span>
+        <span class="odsw__center-cta">Pasa el cursor o toca</span>
+      </div>
+      <div class="odsw__center-info" data-info hidden>
+        <span class="odsw__tag" data-c-tag></span>
+        <span class="odsw__name" data-c-name></span>
+        <span class="odsw__desc" data-c-desc></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3D: la ficha del ODS se proyecta hacia la pantalla al hacer clic -->
+  <div class="odsw__modal" id="ods-modal" hidden>
+    <div class="odsw__card" role="dialog" aria-modal="true" aria-labelledby="ods-card-name">
+      <button class="odsw__close" id="ods-close" aria-label="Cerrar">×</button>
+      <img class="odsw__card-photo" data-card-photo alt="" />
+      <div class="odsw__card-body">
+        <span class="odsw__card-tag" data-card-tag></span>
+        <h3 class="odsw__card-name" id="ods-card-name" data-card-name></h3>
+        <p class="odsw__card-desc" data-card-desc></p>
+      </div>
+    </div>
+  </div>
+
+  <script is:inline type="application/json" data-ods-data set:html={odsJson}></script>
+</div>
+
+<style>
+  .odsw {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+  .odsw__chart {
+    position: relative;
+    width: min(440px, 86vw);
+    aspect-ratio: 1;
+    perspective: 900px;
+  }
+  .odsw__svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    display: block;
+  }
+
+  /* ---------- Segmentos ---------- */
+  .odsw__seg {
+    cursor: pointer;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 0.22s ease;
+  }
+  .odsw__seg path {
+    transition: filter 0.2s ease;
+  }
+  .odsw__seg-num {
+    font-family: 'Archivo', sans-serif;
+    font-weight: 800;
+    font-size: 4.6px;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+    text-shadow: 0 0.4px 1px rgba(0, 0, 0, 0.35);
+  }
+  /* Al pasar el cursor: el segmento se separa (explode) y los demás se atenúan */
+  .odsw__svg:hover .odsw__seg:not(:hover) {
+    opacity: 0.38;
+  }
+  .odsw__seg:hover,
+  .odsw__seg:focus-visible {
+    transform: translate(calc(var(--mx) * 1px), calc(var(--my) * 1px));
+    outline: none;
+  }
+  .odsw__seg:hover path,
+  .odsw__seg:focus-visible path {
+    filter: drop-shadow(0 2px 5px rgba(15, 39, 71, 0.45));
+  }
+  .odsw__seg:focus-visible path {
+    stroke: #fff;
+    stroke-width: 0.8;
+  }
+
+  /* ---------- Centro (medallón) ---------- */
+  .odsw__center {
+    position: absolute;
+    inset: 23%;
+    border-radius: 50%;
+    background: var(--blanco);
+    box-shadow:
+      inset 0 0 0 1px rgba(15, 39, 71, 0.05),
+      0 10px 26px rgba(15, 39, 71, 0.12);
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: 9%;
+    pointer-events: none;
+  }
+  .odsw__center-default,
+  .odsw__center-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  /* el atributo [hidden] debe ganar al display:flex de arriba */
+  .odsw__center-default[hidden],
+  .odsw__center-info[hidden] {
+    display: none;
+  }
+  .odsw__center-big {
+    font-family: var(--font-titulo);
+    font-weight: 800;
+    font-size: clamp(2rem, 7vw, 3rem);
+    line-height: 1;
+    color: var(--marino);
+  }
+  .odsw__center-hint {
+    font-weight: 700;
+    font-size: clamp(0.66rem, 1.7vw, 0.82rem);
+    letter-spacing: 0.04em;
+    color: var(--gris-1);
+  }
+  .odsw__center-cta {
+    margin-top: 4px;
+    font-size: clamp(0.6rem, 1.5vw, 0.72rem);
+    color: var(--gris-3);
+  }
+  .odsw__tag {
+    font-family: var(--font-titulo);
+    font-weight: 800;
+    font-size: clamp(0.66rem, 1.7vw, 0.8rem);
+    letter-spacing: 0.12em;
+    color: var(--c, var(--lima));
+  }
+  .odsw__name {
+    font-family: var(--font-titulo);
+    font-weight: 800;
+    font-size: clamp(0.82rem, 2vw, 1.02rem);
+    line-height: 1.12;
+    color: var(--marino);
+    margin: 2px 0 4px;
+  }
+  .odsw__desc {
+    font-size: clamp(0.6rem, 1.45vw, 0.76rem);
+    line-height: 1.28;
+    color: var(--gris-2);
+  }
+
+  /* ---------- Modal 3D ---------- */
+  .odsw__modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgba(8, 18, 33, 0.6);
+    perspective: 1400px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .odsw__modal.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .odsw__card {
+    position: relative;
+    width: min(440px, 92vw);
+    background: var(--c, var(--marino));
+    color: var(--blanco);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: 0 40px 90px rgba(0, 0, 0, 0.5);
+    transform: translateZ(-280px) scale(0.7) rotateX(16deg);
+    opacity: 0;
+    transition:
+      transform 0.55s cubic-bezier(0.2, 0.85, 0.25, 1),
+      opacity 0.4s ease;
+  }
+  .odsw__modal.open .odsw__card {
+    transform: translateZ(0) scale(1) rotateX(0);
+    opacity: 1;
+  }
+  .odsw__close {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.18);
+    color: var(--blanco);
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .odsw__close:hover {
+    background: rgba(255, 255, 255, 0.32);
+  }
+  .odsw__card-tag {
+    display: inline-block;
+    font-family: var(--font-titulo);
+    font-weight: 800;
+    font-size: 0.82rem;
+    letter-spacing: 0.16em;
+    color: rgba(255, 255, 255, 0.85);
+  }
+  .odsw__card-photo {
+    display: block;
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+  }
+  .odsw__card-body {
+    padding: 26px 32px 32px;
+  }
+  .odsw__card-name {
+    color: var(--blanco);
+    font-weight: 800;
+    font-size: clamp(1.4rem, 2.8vw, 1.9rem);
+    line-height: 1.15;
+    margin: 6px 0 12px;
+  }
+  .odsw__card-desc {
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.94);
+  }
+</style>
+
+<script>
+  type Ods = { n: number; color: string; icon: string; name: string; img: string; desc: string };
+
+  const root = document.querySelector<HTMLElement>('[data-odsw]');
+  if (root) {
+    const dataEl = root.querySelector<HTMLElement>('[data-ods-data]');
+    const chart = root.querySelector<HTMLElement>('[data-chart]');
+    const segs = Array.from(root.querySelectorAll<SVGGElement>('[data-index]'));
+    const modal = root.querySelector<HTMLElement>('#ods-modal');
+    const closeBtn = root.querySelector<HTMLElement>('#ods-close');
+
+    if (dataEl && chart && modal && closeBtn) {
+      const data: Ods[] = JSON.parse(dataEl.textContent || '[]');
+
+      // Centro
+      const def = root.querySelector<HTMLElement>('[data-default]')!;
+      const info = root.querySelector<HTMLElement>('[data-info]')!;
+      const center = root.querySelector<HTMLElement>('[data-center]')!;
+      const cTag = root.querySelector<HTMLElement>('[data-c-tag]')!;
+      const cName = root.querySelector<HTMLElement>('[data-c-name]')!;
+      const cDesc = root.querySelector<HTMLElement>('[data-c-desc]')!;
+
+      const showInfo = (o: Ods) => {
+        cTag.textContent = `ODS ${o.n}`;
+        cName.textContent = o.name;
+        cDesc.textContent = o.desc;
+        center.style.setProperty('--c', o.color);
+        def.hidden = true;
+        info.hidden = false;
+      };
+      const showDefault = () => {
+        info.hidden = true;
+        def.hidden = false;
+        center.style.removeProperty('--c');
+      };
+
+      // Modal
+      const card = modal.querySelector<HTMLElement>('.odsw__card')!;
+      const tag = modal.querySelector<HTMLElement>('[data-card-tag]')!;
+      const photo = modal.querySelector<HTMLImageElement>('[data-card-photo]')!;
+      const name = modal.querySelector<HTMLElement>('[data-card-name]')!;
+      const desc = modal.querySelector<HTMLElement>('[data-card-desc]')!;
+
+      const open = (o: Ods) => {
+        tag.textContent = `ODS ${o.n}`;
+        photo.src = o.img;
+        photo.alt = `${o.name} — ODS ${o.n}`;
+        name.textContent = o.name;
+        desc.textContent = o.desc;
+        card.style.setProperty('--c', o.color);
+        modal.hidden = false;
+        requestAnimationFrame(() => {
+          modal.classList.add('open');
+          document.body.style.overflow = 'hidden';
+        });
+        closeBtn.focus();
+      };
+      const close = () => {
+        modal.classList.remove('open');
+        document.body.style.overflow = '';
+        setTimeout(() => {
+          if (!modal.classList.contains('open')) modal.hidden = true;
+        }, 400);
+      };
+
+      // Eventos por segmento
+      segs.forEach((g, i) => {
+        const o = data[i];
+        if (!o) return;
+        g.addEventListener('mouseenter', () => showInfo(o));
+        g.addEventListener('focus', () => showInfo(o));
+        g.addEventListener('click', () => open(o));
+        g.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            open(o);
+          }
+        });
+      });
+      chart.addEventListener('mouseleave', showDefault);
+
+      closeBtn.addEventListener('click', close);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) close();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('open')) close();
+      });
+    }
+  }
+</script>

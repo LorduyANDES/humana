@@ -1,0 +1,60 @@
+# Despliega el sitio de HUMANA en GitHub Pages.
+# Flujo oficial recomendado por Astro:
+#   checkout → setup-node → npm ci → astro build → upload-pages-artifact → deploy-pages
+name: Deploy to GitHub Pages
+
+on:
+  # Se ejecuta en cada push a la rama main
+  push:
+    branches: [main]
+  # …y también permite lanzarlo manualmente desde la pestaña "Actions"
+  workflow_dispatch:
+
+# Permisos que necesita el deploy de Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Permite un único despliegue concurrente sin cancelar el que esté en curso
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  # 1) Compila el sitio con Astro
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build with Astro
+        run: npm run build
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          # Astro genera el sitio estático en ./dist
+          path: ./dist
+
+  # 2) Publica el artefacto en GitHub Pages
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
